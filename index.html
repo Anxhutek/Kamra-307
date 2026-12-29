@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>कमरा नंबर 307</title>
+<meta name="description" content="कमरा नंबर 307: पंद्रह भाग की हिंदी डरावनी 3D कहानी। अँधेरे में, हेडफ़ोन लगाकर देखें।">
+<meta property="og:title" content="कमरा नंबर 307">
+<meta property="og:description" content="एक होटल जो 1994 में बंद हो गया। और एक कमरा, जो है ही नहीं।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam&family=Mukta:wght@400;600&family=Rozha+One&display=swap">
+<style>
+/* A dead hotel. Bottle-green wallpaper, carpet red, brass, old paper. */
+:root{color-scheme:dark;--night:#0c1412;--paper:#f2e8cf;--brass:#cda152;--red:#8d2124;--wood:#38220f;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--night);color:var(--paper);overflow:hidden}
+body{font:17px/1.5 Mukta,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Rozha One","Noto Serif Devanagari",serif;font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.main{background:var(--red);color:#fff3dc;padding:9px 24px 10px;border-radius:3px;font-weight:600;font-size:19px;box-shadow:inset 0 0 0 1px #c4544a,0 6px 18px #0008}
+.main:hover{background:#a5292b}.quietb{padding:9px 4px;border-bottom:2px solid var(--brass);font-weight:600}.quietb:hover{color:var(--brass)}
+#frame{position:relative;height:100%;margin:auto;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#veil{position:absolute;inset:0;background:#060908;pointer-events:none;transition:opacity .45s;opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="frame">
+<canvas id="view" aria-label="कहानी का 3D दृश्य"></canvas><div id="veil"></div>
+
+<style>
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(5vw,20px) calc(6vh + var(--safe));pointer-events:none;background:linear-gradient(#0000 38%,#070c0bd9 88%)}
+#title>*{pointer-events:auto}#title h1{font-size:clamp(54px,11.5vw,132px);line-height:1.02;text-shadow:0 4px 26px #000c}
+#title p{max-width:33em;margin:10px 0 20px;font-size:clamp(17px,2vw,20px);text-shadow:0 1px 8px #000}
+.row{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1d2f2a,#0c1412 70%)}
+#load h1{font-size:clamp(46px,11vw,96px)}#load b{display:block;width:min(260px,70vw);height:3px;background:#ffffff1f}#load b::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--brass);transition:width .3s}#load.bad b{display:none}#loadt{min-height:1.5em;max-width:30em;margin:0}
+</style>
+<main id="title" hidden>
+  <h1>कमरा नंबर 307</h1>
+  <p>एक भाई जिसे सिर्फ़ आप याद करते हैं। एक होटल जो 1994 में बंद हो गया। और एक कमरा, जो है ही नहीं। पंद्रह भाग की डरावनी 3D कहानी। अँधेरे में, हेडफ़ोन लगाकर देखें।</p>
+  <div class="row"><button id="start" class="main">कहानी शुरू करें</button><button id="tkeys" class="quietb">भाग चुनें</button><button id="tcast" class="quietb">पात्र देखें</button></div>
+</main>
+<div id="load"><h1>कमरा नंबर 307</h1><b></b><p id="loadt" role="status">मंच सज रहा है</p></div>
+
+<style>
+#card,#end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
+#card p,#end p{margin:0;font-size:20px;color:#d8c79c}#card h2{font-size:clamp(40px,9vw,84px)}#end h2{font-size:clamp(36px,8vw,72px);margin-bottom:16px}#end .row{justify-content:center}
+#end i{display:block;width:180px;height:3px;background:#ffffff24;margin-bottom:22px}#endc{display:block;height:100%;background:var(--brass);transform-origin:left}
+#note{position:absolute;left:0;right:0;top:15%;text-align:center;font:400 clamp(30px,6.5vw,58px)/1.15 "Rozha One",serif;text-shadow:0 3px 20px #000,0 0 3px #000;padding:0 20px;pointer-events:none}
+#subs{position:absolute;left:0;right:0;bottom:calc(122px + var(--safe));display:flex;justify-content:center;padding:0 18px;pointer-events:none;transition:bottom .35s}
+#subt{margin:0;max-width:22em;text-align:center;text-wrap:balance;font-weight:600;font-size:clamp(20px,2.7vw,28px);line-height:1.38;padding:3px 14px 4px;background:#060a09ad;border-radius:4px;color:#fff8e6}
+.quiet #subs{bottom:calc(9vh + var(--safe))}.tall #subs{bottom:16vh}.tall #subt{font-size:clamp(19px,3.1vh,30px)}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#0a100fe6;padding:7px 16px;border-radius:4px;max-width:calc(100% - 32px);text-align:center;z-index:9}
+</style>
+<div id="note" hidden></div>
+<div id="subs" hidden><p id="subt" aria-live="off"></p></div>
+<div id="card" hidden><p id="cardn"></p><h2 id="cardt"></h2><p id="cardw" role="status" hidden>आवाज़ आ रही है…</p></div>
+<section id="end" hidden aria-label="भाग ख़त्म"><p id="ends"></p><h2 id="endh"></h2><i><span id="endc"></span></i><div class="row"><button id="endb" class="main"></button><button id="endk" class="quietb">सब भाग</button></div></section>
+
+<style>
+#bar{position:absolute;left:0;right:0;bottom:0;padding:30px max(14px,env(safe-area-inset-left,0px)) calc(8px + var(--safe));background:linear-gradient(#0000,#060a09e8 55%);transition:opacity .35s,transform .35s}
+.quiet #bar{opacity:0;transform:translateY(12px);pointer-events:none}.quiet #view{cursor:none}
+#ticks{display:flex;gap:4px}#ticks button{flex:1;min-height:26px;display:flex;align-items:center}#ticks i{display:block;height:4px;width:0;background:var(--brass);position:relative;z-index:1}#ticks button{position:relative}#ticks button::before{content:"";position:absolute;left:0;right:0;height:4px;background:#ffffff33}#ticks button:hover::before{background:#ffffff66}
+.ctl{display:flex;align-items:center;gap:2px}.ctl button{width:44px;height:44px;display:grid;place-items:center;border-radius:4px;flex:none}.ctl button:hover{background:#ffffff1c}.ctl svg{width:25px;height:25px;fill:currentColor;display:block}.ctl [aria-pressed=false]{opacity:.42}
+#now{flex:1;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.wide{display:none!important}@media(min-width:640px){.wide{display:grid!important}}@media(max-width:480px){#now{visibility:hidden;padding:0}}
+.tall .ctl{justify-content:space-between}.tall #now,.tall #pcast,.tall claude-share{display:none!important}
+claude-share{--claude-color:#f2e8cf;--claude-background:transparent;--claude-height:44px}
+</style>
+<nav id="bar" hidden aria-label="प्लेयर">
+  <div id="ticks"></div>
+  <div class="ctl">
+    <button id="pv" aria-label="पिछला शॉट"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14l-10-7z"/></svg></button>
+    <button id="pp" aria-label="रोकें"><svg viewBox="0 0 24 24" style="pointer-events:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="nx" aria-label="अगला शॉट"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10-7z"/></svg></button>
+    <span id="now"></span>
+    <button id="voc" aria-label="बोलती आवाज़" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3a3.4 3.4 0 0 0-3.4 3.4v5.2a3.4 3.4 0 0 0 6.8 0V6.4A3.4 3.4 0 0 0 12 3zM5.5 11.2h2a4.5 4.5 0 0 0 9 0h2a6.5 6.5 0 0 1-5.5 6.4V21h-2v-3.4a6.5 6.5 0 0 1-5.5-6.4z"/></svg></button>
+    <button id="snd" aria-label="ध्वनि" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9zM16 8.2a5 5 0 0 1 0 7.6l-1.2-1.4a3 3 0 0 0 0-4.8zM18.4 5.4a8.6 8.6 0 0 1 0 13.2L17.200 17a6.600 6.600 0 0 0 0-10z"/></svg></button>
+    <button id="tal" class="wide" aria-label="खड़ा 9:16 फ़्रेम" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7.500 2.500h9v19h-9zM9.500 4.500v15h5v-15z" fill-rule="evenodd"/></svg></button>
+    <button id="pcast" class="wide" aria-label="पात्र"><svg viewBox="0 0 24 24"><path d="M12 3.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c0-4.200 3.200-7 7.500-7s7.500 2.800 7.500 7z"/></svg></button>
+    <button id="rack" aria-label="सब भाग"><svg viewBox="0 0 24 24"><path d="M8 3.500a5 5 0 0 1 4.700 6.700l8.300 8.300V21h-3.500v-2H15.500v-2h-2l-3-3A5 5 0 1 1 8 3.500zM7 6.500A1.700 1.700 0 1 0 7 9.900a1.700 1.700 0 0 0 0-3.400z" fill-rule="evenodd"/></svg></button>
+    <button id="home" aria-label="शुरुआती पन्ना"><svg viewBox="0 0 24 24"><path d="M12 3.500 3 11h2.500v9.500h5V14.500h3v6h5V11H21z"/></svg></button>
+    <claude-share class="wide"></claude-share>
+  </div>
+</nav>
+
+<style>
+#keys{position:absolute;inset:0;overflow-y:auto;z-index:5;padding:20px max(4vw,16px) 40px;background:repeating-linear-gradient(91deg,#0000 0 38px,#0000001f 39px 41px,#0000 43px 90px),linear-gradient(#472b15,#2c1a0b)}
+#keys header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1080px;margin:0 auto 14px}#keys h2{font-size:clamp(32px,5vw,50px)}
+#hooks{list-style:none;margin:0 auto;padding:0;max-width:1080px;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(14px,3vh,34px) 8px}@media(max-width:640px){#hooks{grid-template-columns:repeat(3,1fr)}}
+#hooks button{width:100%;padding:4px 4px 8px;text-align:center;display:block}#hooks svg{width:clamp(78px,9vw,104px);height:auto;display:block;margin:auto;overflow:visible}#hooks span{display:block;font-weight:600;line-height:1.25;text-wrap:balance}
+.nail{fill:#150c05}.ring{stroke:#8d6a2d;stroke-width:3}.tag{fill:#cda152}.rim{fill:none;stroke:#8d6624;stroke-width:1.500}.bit{stroke:#b98d41;stroke-width:5;fill:none}#hooks text{font:28px "Rozha One",serif;fill:#2b1906}
+.k{transform-origin:30px 8px;transition:transform .5s cubic-bezier(.3,2.200,.5,.7)}#hooks button:hover .k{transform:rotate(9deg)}#hooks .done .tag{fill:#8f7747}#hooks .done span{color:#cdbb92}#hooks [aria-current=true] .tag{fill:#c23a34}#hooks [aria-current=true] text{fill:#fff1d6}
+#cast{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;padding:20px max(5vw,20px)}
+#cast>div{pointer-events:auto;width:min(24em,40%)}#cast h2{font-size:clamp(44px,7vw,84px)}#cast p{margin:10px 0}#ctwin{color:#e9cf96;min-height:1.500em}#clist{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:22px}#clist button{border-bottom:2px solid #0000;font-weight:600}#clist [aria-current=true]{border-color:var(--brass)}
+#cx{position:absolute;top:16px;right:max(5vw,16px);pointer-events:auto}
+@media(max-width:760px){#cast{align-items:flex-end;padding-bottom:calc(16px + var(--safe));background:linear-gradient(#0000 52%,#0c0a08ee 78%)}#cast>div{width:100%}#clist{margin-bottom:8px}#cast h2{font-size:42px}#cast p{margin:4px 0 8px}}
+</style>
+<section id="keys" hidden aria-label="भाग चुनें"><header><h2>कौन सी चाबी?</h2><button id="kx" class="quietb">वापस</button></header><ul id="hooks"></ul></section>
+<section id="cast" hidden aria-label="पात्र"><div><div id="clist"></div><h2 id="cname"></h2><p id="ctext"></p><p id="ctwin"></p><button id="twin" class="main">नक़ल साथ में दिखाओ</button></div><button id="cx" class="quietb">वापस</button></section>
+<div id="toast" role="status" hidden></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
