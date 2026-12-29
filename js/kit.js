@@ -1,6 +1,9 @@
 // Shared helpers: canvas textures, materials, small mesh builders.
 import * as THREE from 'three';
 
+// Soft shadow edges from five scattered samples. The film grain hides the scatter, and it costs a fifth of the stock version.
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', `vec2 rn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) * vec2( 1., 7. ) ) * 2. - 1.; rn = normalize( rn + .001 ) / shadowMapSize; mat2 rm = mat2( rn.x, rn.y, - rn.y, rn.x ); shadow = .2 * ( texture2DCompare( shadowMap, shadowCoord.xy + rm * vec2( 0.822, 0.000 ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + rm * vec2( -1.050, 0.962 ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + rm * vec2( 0.161, -1.831 ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + rm * vec2( 1.324, 1.726 ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + rm * vec2( -2.429, -0.430 ), shadowCoord.z ) );`);
+
 export const D = Math.PI / 180;
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

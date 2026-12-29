@@ -17,16 +17,17 @@ function gloom() { const s = new THREE.Scene(), w = (c, k = 1) => new THREE.Mesh
 export class Theatre {
   constructor(cv, { low = false } = {}) {
     const r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.autoUpdate = false;
     r.toneMapping = THREE.NoToneMapping; this.lens = new Lens(r); const pm = new THREE.PMREMGenerator(r); this.env = pm.fromScene(gloom(), .03).texture; pm.dispose(); this.fxs = {};
     this.cam = new THREE.PerspectiveCamera(32, 1, .03, 120); this.sets = {}; this.actors = {}; this.photos = {}; this.extra = {};
     this.ctx = { photos: this.photos, actors: this.actors, watch };
-    this.fill = new THREE.PointLight('#ffe9cf', 1, 3.6, 1.5); this.clock = 0; this.last = -1; this.still = false;
+    this.fill = new THREE.PointLight('#ffe9cf', 1, 3.6, 1.5); this.clock = 0; this.n = 0; this.q = 2; this.k = 1; this.still = false;
   }
-  light() { this.lite = true; this.lens.light(); } // cheaper picture for slower phones
-  size(w, h, dpr) { this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.lens.size(Math.round(w * dpr), Math.round(h * dpr)); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  // How much picture the device can afford: 0 light, 3 full. Pixels first, then samples, then how often shadows move.
+  tier(q) { this.q = q; this.lens.tier(q); for (const S of Object.values(this.sets)) S.lite = q < 2; if (this.w) this.size(this.w, this.h); }
+  size(w, h) { this.w = w; this.h = h; const d = this.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt([4.2e5 * this.k, 8e5, 1.35e6, 2.1e6][this.q] / (w * h))); this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.lens.size(Math.round(w * d), Math.round(h * d)); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   actor(n) { return this.actors[n] ??= new Puppet(CASTLIST[n][0], !!CASTLIST[n][1]); }
-  stage(n) { if (!this.sets[n]) { const S = this.sets[n] = BUILD[n](this.ctx); S.name = n; S.scene.environment = this.env; S.scene.environmentIntensity = .55; } return this.sets[n]; }
+  stage(n) { if (!this.sets[n]) { const S = this.sets[n] = BUILD[n](this.ctx); S.name = n; S.lite = this.q < 2; S.scene.environment = this.env; S.scene.environmentIntensity = .55; } return this.sets[n]; }
 
   // Family portraits are photographed from the real puppets, then printed.
   makePhotos() {
@@ -90,14 +91,24 @@ export class Theatre {
     if (s.portal) { const H = this.H = this.stage('dining'); H.set(s.portal.o || {}); for (const [n, st] of Object.entries(s.portal.a || {})) place(n, st, H.scene); } else this.H = null;
     if (s.add) { this.extra = s.add(this, S); Object.values(this.extra).forEach(o => S.scene.add(o)); }
     S.scene.add(this.fill); this.fill.color.set(s.fillC || '#ffe9cf'); this.fillK = s.fill ?? .9;
-    this.last = -1; this.t0 = this.clock; this.step(0, true); this.on.forEach(a => a.tick(this.clock)); this.keys = this.camKeys(s.c); this.step(0, true);
+    this.t0 = this.clock; this.step(0, true); this.on.forEach(a => a.tick(this.clock)); this.keys = this.camKeys(s.c); this.step(0, true);
+  }
+  // Get a whole part ready before it starts: build its rooms and people, compile every surface, send every texture. Returns when nothing is left to stumble on.
+  async warm(shots, alive = () => true, tell = () => { }) {
+    const r = this.r, L = this.lens.main, nap = () => new Promise(y => setTimeout(y, 0)), keep = [L.viewport.clone()];
+    const all = shots.flatMap(s => s.seq ? s.seq.map(k => k[1]) : [s]); for (const [i, q] of all.entries()) {
+      tell(i / all.length); await nap(); if (!alive()) return; this.seq = null; this.setup(q); const jobs = [[this.S.scene, this.cam], ...(this.H ? [[this.H.scene, this.S.pcam]] : [])];
+      for (const [sc, c] of jobs) { r.setRenderTarget(L); const done = r.compileAsync(sc, c); r.setRenderTarget(null); await Promise.race([done, new Promise(y => setTimeout(y, 6000))]); if (!alive()) return; }
+      L.viewport.set(0, 0, 8, 8); this.lens.quiet = true; try { for (const u of [.5, .03, .97]) this.frame(.001, u, true); } finally { L.viewport.copy(keep[0]); this.lens.quiet = false; } this.S.fresh = true;
+    }
+    const gl = r.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; f && i < 120 && alive(); i++) { const q = gl.clientWaitSync(f, 0, 0); if (q === gl.ALREADY_SIGNALED || q === gl.CONDITION_SATISFIED || q === gl.WAIT_FAILED) break; await new Promise(y => setTimeout(y, 40)); } // let the graphics chip catch up
   }
   phoneFor(k) { if (k === 'mobile') { const m = P.mobile(); m.userData.scr.material.color.set('#8fb8ff'); m.userData.scr.material.map = this.callT ??= P.callScreen(); return m; } return P.receiver(k === 'beige' ? '#cdbd98' : '#141414'); }
   camKeys(c) { return (Array.isArray(c[0]) ? c : [[0, c[0]], [1, c[1] || c[0]]]).map(([u, k]) => [u, this.eye(k), k]); }
 
-  step(u, force) { // about 30 steps a second; shadows follow every second one
-    const f = Math.floor(this.clock * 30); if (f === this.last && !force) return; this.last = f; const t = f / 30, s = this.cur;
-    this.S.tick(t); this.H?.tick(t); s.fn?.(u, t - this.t0, this.S, this); this.on.forEach(a => a.tick(t)); if (force || f % (this.lite ? 5 : 2) === 0) this.r.shadowMap.needsUpdate = true; this.dirty = true;
+  step(u, force) { // everything moves on every picture; shadows, mirrors and the view into the house follow a little less often
+    const t = this.clock, s = this.cur, n = ++this.n, k = this.q > 1 ? 2 : 3;
+    this.S.tick(t); this.H?.tick(t); s.fn?.(u, t - this.t0, this.S, this); this.on.forEach(a => a.tick(t)); if (force || n % k === 0) this.r.shadowMap.needsUpdate = true; if (force || n % k === 1) this.dirty = true; if (force) this.S.fresh = true;
   }
   frame(dt, uAll, calm) {
     this.clock += dt; if (this.seq) this.pick(uAll); const u = this.seq ? clamp((uAll - this.u0) / (this.u1 - this.u0)) : uAll;
@@ -110,7 +121,7 @@ export class Theatre {
     if (this.orbit) { const o = this.orbit, v = p.clone().sub(t), sp = new THREE.Spherical().setFromVector3(v); sp.theta += o.x; sp.phi = clamp(sp.phi + o.y, .12, 2.6); sp.radius *= o.z; p.setFromSpherical(sp).add(t); }
     c.fov = fov; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(t); c.updateProjectionMatrix(); c.updateMatrixWorld();
     this.fill.position.copy(p).add(V(-.12, .22, 0).applyQuaternion(c.quaternion)); this.fill.intensity = this.fillK * .44 * clamp(p.distanceTo(t) * .9, .2, 1.6);
-    if (this.H && this.S.portalOn && this.dirty) { const pc = this.S.pcam, k = s.portal.c, f2 = this.S.portal.visible; this.S.portal.visible = false; const e = typeof k === 'function' ? k(u) : k; pc.position.set(...e.at); pc.fov = e.fov || 40; pc.lookAt(...e.t); pc.updateProjectionMatrix(); const au = this.r.shadowMap.needsUpdate; this.r.setRenderTarget(this.S.rt); this.r.render(this.H.scene, pc); this.r.setRenderTarget(null); this.r.shadowMap.needsUpdate = au || this.dirty; this.S.portal.visible = f2; this.dirty = false; }
+    if (this.H && this.S.portalOn && this.dirty) { const pc = this.S.pcam, k = s.portal.c, f2 = this.S.portal.visible; this.S.portal.visible = false; const e = typeof k === 'function' ? k(u) : k; pc.position.set(...e.at); pc.fov = e.fov || 40; pc.lookAt(...e.t); pc.updateProjectionMatrix(); const au = this.r.shadowMap.needsUpdate; this.r.shadowMap.needsUpdate = true; this.r.setRenderTarget(this.S.rt); this.r.render(this.H.scene, pc); this.r.setRenderTarget(null); this.r.shadowMap.needsUpdate = au; this.S.portal.visible = f2; this.dirty = false; }
     this.shoot(this.S.scene, c, dt, p.distanceTo(t), calm);
   }
   // Jolts for the eyes: flick, glitch, shake, black, punch, cold
