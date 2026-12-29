@@ -92,7 +92,7 @@ class App {
     const t0 = performance.now(), here = () => my === this.job, w = $('cardw'), slow = setTimeout(() => here() && show(w, true), 2600); w.textContent = 'कमरा तैयार हो रहा है…'; await new Promise(r => setTimeout(r, 480)); if (!here()) return;
     const sound = Promise.race([Promise.all([this.snd.track(p), this.snd.get('sfx'), this.snd.get('beds')]), new Promise(r => setTimeout(r, 25000))]);
     await this.T.warm([...SHOTS[p].slice(s), ...SHOTS[p].slice(0, s)], () => here() && performance.now() - t0 < 24000, k => { w.textContent = `कमरा तैयार हो रहा है… ${Math.round(k * 100)}%`; }); if (!here()) return; w.textContent = 'आवाज़ आ रही है…';
-    await sound; clearTimeout(slow); show(w, false); if (p < SCRIPT.length) setTimeout(() => here() && this.snd.track(p + 1), 9000);
+    await sound; clearTimeout(slow); show(w, false); if (p < SCRIPT.length) setTimeout(() => here() && this.snd.ahead(p + 1), 9000);
     await new Promise(r => setTimeout(r, Math.max(0, 3400 - (performance.now() - t0)))); if (my !== this.job) return; show($('card'), false); this.play(s);
   }
   // turn "bass*.6@e2-.1" into {n, v, k, t}: which line it hangs on and how far from it
@@ -101,7 +101,7 @@ class App {
   }
   play(s) {
     const p = this.part, D = SCRIPT[p - 1]; if (s >= D.shots.length) return this.finish(); if (s < 0) s = 0;
-    if (this.up) { this.up = false; this.easy = 0; this.T.tier(this.T.q + 1); store.set('q', this.T.q); } this.skip = 5; this.stopAll(); this.shot = s; this.P = pieces(p, s); this.rec = !!this.snd.has('v' + String(p).padStart(2, '0')) && this.snd.running; if (this.rec) for (const n of this.P.list) if (n.take) n.est = n.take; this.P.total = this.P.list.reduce((a, b) => a + b.est + b.pause, 0); this.mode = 'play'; this.ct = this.snd.now; this.time = 0; this.k = -1; this.u = 0; this.base = 0; this.orbitHold = 0; store.set('at', [p, s]);
+    if (this.up) { this.up = false; this.easy = 0; this.T.tier(this.T.q + 1); store.set('q', this.T.q); } this.skip = 5; this.stopAll(); this.shot = s; this.P = pieces(p, s); if (this.snd.c && !this.snd.has('v' + String(p).padStart(2, '0'))) this.snd.get('v' + String(p).padStart(2, '0')); this.rec = !!this.snd.has('v' + String(p).padStart(2, '0')) && this.snd.running; if (this.rec) for (const n of this.P.list) if (n.take) n.est = n.take; this.P.total = this.P.list.reduce((a, b) => a + b.est + b.pause, 0); this.mode = 'play'; this.ct = this.snd.now; this.time = 0; this.k = -1; this.u = 0; this.base = 0; this.orbitHold = 0; store.set('at', [p, s]);
     this.T.load(SHOTS[p][s]); show($('subs'), true); show($('note'), !!this.P.note); $('note').textContent = this.P.note || ''; this.veil(0);
     const set = this.T.cur.set; this.snd.setBed([...(BEDS[set] || []), ...(EXTRA[p] || []), ...(SHOTBED[p + '-' + (s + 1)] || [])]); this.snd.sour = p === 15 ? s : 0; this.snd.setMusic(tuneOf(p, s), p === 15 ? .7 + s * .05 : .85);
     this.cues = (CUES[p]?.[s] || '').split(' ').filter(Boolean).map(c => this.cue(c)).filter(Boolean);

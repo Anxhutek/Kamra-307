@@ -17,15 +17,16 @@ export class Score extends Sound {
   get now() { return this.c ? this.c.currentTime : 0; }
   get running() { return this.c?.state === 'running'; }
   get(f) { // fetch and decode once; hand back the buffer, or null
-    return this.got[f] ??= (async () => { try { const r = await fetch(url(f)); if (!r.ok) throw 0; return await new Promise(async (y, n) => this.c.decodeAudioData(await r.arrayBuffer(), y, n)); } catch { return null; } })().then(b => (this.got[f].b = b, b));
+    return this.got[f] ??= (async () => { try { const r = await fetch(url(f)); if (!r.ok) throw 0; return await new Promise(async (y, n) => this.c.decodeAudioData(await r.arrayBuffer(), y, n)); } catch { return null; } })().then(b => { if (b) this.got[f].b = b; else delete this.got[f]; return b; }); // a failed download may be tried again
   }
   has(f) { return this.got[f]?.b; }
   keep(re, list) { for (const f of Object.keys(this.got)) if (re.test(f) && !list.includes(f) && this.got[f].b) delete this.got[f]; } // free memory on phones
 
   // ---- voices
-  async track(p) { if (!this.c) return null; const f = n => 'v' + String(n).padStart(2, '0'); this.keep(/^v\d/, [f(p), f(p + 1)]); return this.get(f(p)); }
+  async track(p) { if (!this.c) return null; const f = n => 'v' + String(n).padStart(2, '0'); this.keep(/^v\d/, [f(p), f(p + 1)]); return this.get(f(p)); } // the part about to play
+  ahead(p) { if (this.c) this.get('v' + String(p).padStart(2, '0')); } // the next part, fetched early; must never drop the one playing
   say(p, id, at) { // one recorded line, `at` seconds from now on the audio clock
-    const b = this.has('v' + String(p).padStart(2, '0')), t = TIMING[p]?.r[id]; if (!b || !t) return; const s = this.c.createBufferSource(); s.buffer = b; s.connect(this.voiceBus); s.start(at, t[0], t[2] - t[0]); this.live.add(s); s.onended = () => this.live.delete(s);
+    const b = this.has('v' + String(p).padStart(2, '0')), t = TIMING[p]?.r[id]; if (!b || !t) return false; const s = this.c.createBufferSource(); s.buffer = b; s.connect(this.voiceBus); s.start(at, t[0], t[2] - t[0]); this.live.add(s); s.onended = () => this.live.delete(s); return true;
   }
   voiceOn(v) { if (this.voiceBus) this.voiceBus.gain.setTargetAtTime(v ? 1.5 : 0, this.c.currentTime, .03); }
   hush() { for (const s of this.live) { try { s.stop(); } catch { } } this.live.clear(); }
